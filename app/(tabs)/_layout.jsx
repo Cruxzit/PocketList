@@ -1,16 +1,25 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { useColorScheme } from 'react-native';
+import { Tabs } from 'expo-router';
+import { useData } from '../../context/DataContext';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  const tintColor = colorScheme === 'dark' ? '#fff' : '#0a7ea4';
+  const { themeColor } = useData();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: tintColor,
+        tabBarActiveTintColor: themeColor,
+        tabBarInactiveTintColor: '#666',
+        tabBarStyle: {
+          backgroundColor: '#1a1a1a',
+          borderTopColor: '#2a2a2a',
+          borderTopWidth: 1,
+        },
+        headerStyle: {
+          backgroundColor: '#1a1a1a',
+        },
+        headerTintColor: '#fff',
+        headerShadowVisible: false,
         headerShown: true,
       }}>
       <Tabs.Screen
@@ -37,6 +46,15 @@ export default function TabLayout() {
           title: 'Shopping',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="cart" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: 'Settings',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="settings" size={size} color={color} />
           ),
         }}
       />

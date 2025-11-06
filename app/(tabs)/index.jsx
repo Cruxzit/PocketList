@@ -1,155 +1,260 @@
-import React from 'react';
-import { View, Text, StyleSheet, useColorScheme } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { useData } from '../../context/DataContext';
 
 export default function HomeScreen() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const { tasks, shoppingList, themeColor } = useData();
+  const router = useRouter();
+
+  // Real data from context
+  const totalTasks = tasks.length;
+  const completedTasks = tasks.filter(t => t.completed).length;
+  const pendingTasks = tasks.filter(t => !t.completed).length;
+  const shoppingItems = shoppingList.length;
+  const checkedShoppingItems = shoppingList.filter(item => item.checked).length;
+
+  const completionRate = totalTasks > 0 
+    ? Math.round((completedTasks / totalTasks) * 100) 
+    : 0;
 
   return (
-    <View style={[styles.container, isDark && styles.containerDark]}>
-      <View style={styles.headerContainer}>
-        <View style={[styles.iconCircle, isDark && styles.iconCircleDark]}>
-          <Ionicons name="briefcase" size={50} color="#0a7ea4" />
-        </View>
-        <Text style={[styles.title, isDark && styles.textDark]}>
-          Welcome to PocketList
-        </Text>
-        <Text style={[styles.description, isDark && styles.textDark]}>
-          Your personal assistant for tasks and shopping
-        </Text>
-      </View>
-
-      <View style={styles.cardsContainer}>
-        <View style={[styles.featureCard, styles.todoCard, isDark && styles.featureCardDark]}>
-          <View style={styles.cardIconContainer}>
-            <Ionicons name="checkmark-circle" size={40} color="#0a7ea4" />
-          </View>
-          <Text style={[styles.cardTitle, isDark && styles.textDark]}>To Do List</Text>
-          <Text style={[styles.cardDescription, isDark && styles.cardDescriptionDark]}>
-            Organize and track all your daily tasks efficiently
+    <ScrollView style={styles.container}>
+      <View style={styles.content}>
+        {/* Header Section */}
+        <View style={styles.headerSection}>
+          <Text style={styles.headerTitle}>
+          Welcome Back!
           </Text>
         </View>
 
-        <View style={[styles.featureCard, styles.shoppingCard, isDark && styles.featureCardDark]}>
-          <View style={styles.cardIconContainer}>
-            <Ionicons name="cart" size={40} color="#27ae60" />
+        {/* Stats Cards */}
+        <View style={styles.statsContainer}>
+          <TouchableOpacity 
+            style={styles.statCard}
+            onPress={() => router.push('/todo?filter=completed')}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="checkmark-done" size={20} color="#8b9dc3" />
+            <Text style={styles.statNumber}>{completedTasks}</Text>
+            <Text style={styles.statLabel}>Completed</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.statCard}
+            onPress={() => router.push('/todo?filter=pending')}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="time" size={20} color="#deb887" />
+            <Text style={styles.statNumber}>{pendingTasks}</Text>
+            <Text style={styles.statLabel}>Pending</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.statCard}
+            onPress={() => router.push('/shopping')}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="cart" size={20} color="#8fbc8f" />
+            <Text style={styles.statNumber}>{shoppingItems}</Text>
+            <Text style={styles.statLabel}>Shopping</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Progress Card */}
+        <View style={styles.progressCard}>
+          <View style={styles.progressHeader}>
+            <Text style={styles.progressTitle}>
+              Progress
+            </Text>
+            <Text style={styles.progressPercentage}>
+              {completionRate}%
+            </Text>
           </View>
-          <Text style={[styles.cardTitle, isDark && styles.textDark]}>Shopping List</Text>
-          <Text style={[styles.cardDescription, isDark && styles.cardDescriptionDark]}>
-            Never forget what you need to buy at the store
+          <View style={styles.progressBarContainer}>
+            <View style={styles.progressBarBackground}>
+              <View style={[styles.progressBarFill, { width: `${completionRate}%`, backgroundColor: themeColor }]} />
+            </View>
+          </View>
+          <Text style={styles.progressSubtext}>
+            {completedTasks} of {totalTasks} tasks completed
           </Text>
         </View>
-      </View>
 
-      <Text style={[styles.footerText, isDark && styles.footerTextDark]}>
-        Tap the tabs below to get started 👇
-      </Text>
-    </View>
+        {/* Quick Access */}
+        <Text style={styles.sectionTitle}>
+          Quick Access
+        </Text>
+        
+        <View style={styles.cardsContainer}>
+          <TouchableOpacity 
+            style={styles.featureCard}
+            onPress={() => router.push('/todo')}
+            activeOpacity={0.8}
+          >
+            <View style={styles.cardIconContainer}>
+              <Ionicons name="list" size={28} color="#8b9dc3" />
+            </View>
+            <Text style={styles.cardTitle}>To Do List</Text>
+            <Text style={styles.cardDescription}>
+              {totalTasks} tasks
+            </Text>
+            <View style={styles.cardBadge}>
+              <Text style={styles.cardBadgeText}>{pendingTasks} pending</Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            style={styles.featureCard}
+            onPress={() => router.push('/shopping')}
+            activeOpacity={0.8}
+          >
+            <View style={styles.cardIconContainer}>
+              <Ionicons name="cart" size={28} color="#8fbc8f" />
+            </View>
+            <Text style={styles.cardTitle}>Shopping List</Text>
+            <Text style={styles.cardDescription}>
+              {shoppingItems} items
+            </Text>
+            <View style={styles.cardBadge}>
+              <Text style={styles.cardBadgeText}>{checkedShoppingItems} bought</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: '#1a1a1a',
+  },
+  content: {
     padding: 20,
-    backgroundColor: '#f8f9fa',
+    paddingBottom: 40,
   },
-  containerDark: {
-    backgroundColor: '#121212',
+  headerSection: {
+    marginBottom: 24,
   },
-  headerContainer: {
-    alignItems: 'center',
-    marginBottom: 40,
+  greeting: {
+    fontSize: 16,
+    color: '#999',
+    marginBottom: 4,
   },
-  iconCircle: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: '#e3f2fd',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 20,
-    shadowColor: '#0a7ea4',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 8,
-  },
-  iconCircleDark: {
-    backgroundColor: '#1e3a5f',
-  },
-  title: {
-    fontSize: 36,
+  headerTitle: {
+    fontSize: 32,
     fontWeight: 'bold',
-    marginBottom: 10,
-    color: '#2c3e50',
-    textAlign: 'center',
+    color: '#fff',
   },
-  description: {
-    fontSize: 18,
-    textAlign: 'center',
-    color: '#7f8c8d',
-    paddingHorizontal: 20,
+  statsContainer: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 20,
   },
-  cardsContainer: {
-    width: '100%',
-    gap: 20,
-    marginBottom: 30,
+  statCard: {
+    flex: 1,
+    backgroundColor: '#2a2a2a',
+    borderRadius: 12,
+    padding: 16,
+    alignItems: 'center',
+    gap: 8,
   },
-  featureCard: {
-    backgroundColor: '#fff',
+  statNumber: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#888',
+  },
+  progressCard: {
+    backgroundColor: '#2a2a2a',
     borderRadius: 16,
     padding: 20,
+    marginBottom: 24,
+  },
+  progressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 5,
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
-  },
-  featureCardDark: {
-    backgroundColor: '#1e1e1e',
-    borderColor: '#333',
-  },
-  todoCard: {
-    borderLeftWidth: 4,
-    borderLeftColor: '#0a7ea4',
-  },
-  shoppingCard: {
-    borderLeftWidth: 4,
-    borderLeftColor: '#27ae60',
-  },
-  cardIconContainer: {
     marginBottom: 12,
   },
-  cardTitle: {
-    fontSize: 22,
+  progressTitle: {
+    fontSize: 16,
+    color: '#fff',
+  },
+  progressPercentage: {
+    fontSize: 20,
     fontWeight: 'bold',
-    color: '#2c3e50',
+    color: '#fff',
+  },
+  progressBarContainer: {
     marginBottom: 8,
   },
-  cardDescription: {
-    fontSize: 15,
-    color: '#7f8c8d',
-    textAlign: 'center',
+  progressBarBackground: {
+    height: 6,
+    backgroundColor: '#3a3a3a',
+    borderRadius: 3,
+    overflow: 'hidden',
   },
-  cardDescriptionDark: {
-    color: '#aaa',
+  progressBarFill: {
+    height: '100%',
+    borderRadius: 3,
+    // backgroundColor applied inline with themeColor
   },
-  footerText: {
-    fontSize: 16,
-    color: '#95a5a6',
-    marginTop: 10,
+  progressSubtext: {
+    fontSize: 13,
+    color: '#888',
   },
-  footerTextDark: {
-    color: '#666',
-  },
-  textDark: {
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
     color: '#fff',
+    marginBottom: 16,
+  },
+  cardsContainer: {
+    gap: 16,
+  },
+  featureCard: {
+    backgroundColor: '#2a2a2a',
+    borderRadius: 16,
+    padding: 20,
+  },
+  cardIconContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: 12,
+    backgroundColor: '#3a3a3a',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  cardTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#fff',
+    marginBottom: 4,
+  },
+  cardDescription: {
+    fontSize: 14,
+    color: '#888',
+    marginBottom: 12,
+  },
+  cardBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#3a3a3a',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  cardBadgeText: {
+    color: '#aaa',
+    fontSize: 12,
+    fontWeight: '600',
   },
 });
