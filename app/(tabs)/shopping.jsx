@@ -1,22 +1,20 @@
-import React, { useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
 import {
-  View,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  FlatList,
-  StyleSheet,
-  useColorScheme,
-  KeyboardAvoidingView,
-  Platform,
+  View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { useData } from '../../context/DataContext';
 
 export default function ShoppingScreen() {
   const [item, setItem] = useState('');
-  const [shoppingList, setShoppingList] = useState([]);
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { shoppingList, setShoppingList } = useData();
 
   const addItem = () => {
     if (item.trim() === '') return;
@@ -50,22 +48,16 @@ export default function ShoppingScreen() {
     >
       <View style={[
         styles.itemCard, 
-        isDark && styles.itemCardDark,
         item.checked && styles.itemCardChecked
       ]}>
         <View style={styles.itemContent}>
           <View style={[
             styles.checkCircle,
-            isDark && styles.checkCircleDark,
             item.checked && styles.checkCircleChecked
           ]}>
-            {item.checked && (
-              <Ionicons name="checkmark" size={18} color="#fff" />
-            )}
           </View>
           <Text style={[
             styles.itemText, 
-            isDark && styles.textDark,
             item.checked && styles.itemTextChecked
           ]}>
             {item.name}
@@ -78,7 +70,7 @@ export default function ShoppingScreen() {
           <Ionicons 
             name="trash-outline" 
             size={22} 
-            color={isDark ? '#ff6b6b' : '#e74c3c'} 
+            color="#ff6b6b" 
           />
         </TouchableOpacity>
       </View>
@@ -87,15 +79,15 @@ export default function ShoppingScreen() {
 
   return (
     <KeyboardAvoidingView 
-      style={[styles.container, isDark && styles.containerDark]}
+      style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <View style={styles.header}>
         <View>
-          <Text style={[styles.headerTitle, isDark && styles.textDark]}>
+          <Text style={styles.headerTitle}>
             Shopping List
           </Text>
-          <Text style={[styles.headerSubtitle, isDark && styles.headerSubtitleDark]}>
+          <Text style={styles.headerSubtitle}>
             {checkedCount} of {shoppingList.length} items bought
           </Text>
         </View>
@@ -115,9 +107,9 @@ export default function ShoppingScreen() {
 
       <View style={styles.inputContainer}>
         <TextInput
-          style={[styles.input, isDark && styles.inputDark]}
+          style={styles.input}
           placeholder="Add item to your list..."
-          placeholderTextColor={isDark ? '#999' : '#aaa'}
+          placeholderTextColor="#666"
           value={item}
           onChangeText={setItem}
           onSubmitEditing={addItem}
@@ -142,12 +134,12 @@ export default function ShoppingScreen() {
             <Ionicons 
               name="basket-outline" 
               size={80} 
-              color={isDark ? '#444' : '#ddd'} 
+              color="#3a3a3a" 
             />
-            <Text style={[styles.emptyText, isDark && styles.textDark]}>
+            <Text style={styles.emptyText}>
               Your cart is empty
             </Text>
-            <Text style={[styles.emptySubtext, isDark && styles.emptySubtextDark]}>
+            <Text style={styles.emptySubtext}>
               Start adding items to your shopping list!
             </Text>
           </View>
@@ -160,11 +152,8 @@ export default function ShoppingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: '#1a1a1a',
     padding: 20,
-  },
-  containerDark: {
-    backgroundColor: '#121212',
   },
   header: {
     flexDirection: 'row',
@@ -175,15 +164,12 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#2c3e50',
+    color: '#fff',
   },
   headerSubtitle: {
     fontSize: 14,
-    color: '#7f8c8d',
+    color: '#888',
     marginTop: 4,
-  },
-  headerSubtitleDark: {
-    color: '#999',
   },
   statsContainer: {
     flexDirection: 'row',
@@ -198,7 +184,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   totalBadge: {
-    backgroundColor: '#27ae60',
+    backgroundColor: '#E66237',
   },
   checkedBadge: {
     backgroundColor: '#3498db',
@@ -216,35 +202,21 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#2a2a2a',
     paddingHorizontal: 18,
     paddingVertical: 14,
     borderRadius: 12,
     fontSize: 16,
-    borderWidth: 2,
-    borderColor: '#e0e0e0',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  inputDark: {
-    backgroundColor: '#1e1e1e',
+    borderWidth: 1,
+    borderColor: '#3a3a3a',
     color: '#fff',
-    borderColor: '#333',
   },
   addButton: {
-    backgroundColor: '#27ae60',
+    backgroundColor: '#E66237',
     borderRadius: 12,
     padding: 10,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#27ae60',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 4,
   },
   addButtonDisabled: {
     opacity: 0.5,
@@ -259,25 +231,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: '#2a2a2a',
     padding: 16,
     borderRadius: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#e8e8e8',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  itemCardDark: {
-    backgroundColor: '#1e1e1e',
-    borderColor: '#333',
+    borderColor: '#3a3a3a',
   },
   itemCardChecked: {
-    backgroundColor: '#f0f9ff',
-    borderColor: '#3498db',
+    backgroundColor: '#2a3a2a',
+    borderColor: '#E66237',
     borderLeftWidth: 4,
   },
   itemContent: {
@@ -291,27 +254,24 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: 14,
     borderWidth: 2,
-    borderColor: '#27ae60',
+    borderColor: '#E66237',
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'transparent',
   },
-  checkCircleDark: {
-    borderColor: '#4CAF50',
-  },
   checkCircleChecked: {
-    backgroundColor: '#27ae60',
-    borderColor: '#27ae60',
+    backgroundColor: '#6bcf7f',
+    borderColor: '#6bcf7f',
   },
   itemText: {
     flex: 1,
     fontSize: 16,
-    color: '#2c3e50',
+    color: '#fff',
     lineHeight: 22,
   },
   itemTextChecked: {
     textDecorationLine: 'line-through',
-    color: '#95a5a6',
+    color: '#666',
   },
   deleteButton: {
     padding: 8,
@@ -329,18 +289,12 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#7f8c8d',
+    color: '#888',
     marginTop: 16,
   },
   emptySubtext: {
     fontSize: 15,
-    color: '#95a5a6',
-    marginTop: 8,
-  },
-  emptySubtextDark: {
     color: '#666',
-  },
-  textDark: {
-    color: '#fff',
+    marginTop: 8,
   },
 });
